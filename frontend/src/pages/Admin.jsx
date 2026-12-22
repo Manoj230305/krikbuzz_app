@@ -1,0 +1,280 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Activity,
+  Cpu,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  Shield,
+  Square,
+  StepForward,
+  Users,
+} from 'lucide-react';
+import { api, extractErrorMessage } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+
+export function Admin() {
+  const { isAdmin, isAuthenticated } = useAuth();
+  const { addToast } = useToast();
+
+  const [overview, setOverview] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const fetchOverview = useCallback(async () => {
+    try {
+      setError('');
+      const { data } = await api.get('/admin/status');
+      setOverview(data);
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Failed to fetch admin status'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || !isAdmin) {
+      setLoading(false);
+      return;
+    }
+    fetchOverview();
+    const timer = setInterval(fetchOverview, 3000);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, isAdmin, fetchOverview]);
+
+  const sendSimCommand = async (action) => {
+    setActionBusy(true);
+    try {
+      await api.post('/matches/demo/simulate', { action });
+      addToast({
+        type: 'success',
+        title: `Simulator: ${action.toUpperCase()}`,
+        message: `Command '${action}' executed on demo match.`,
+      });
+      await fetchOverview();
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Simulator Command Failed',
+        message: extractErrorMessage(err),
+      });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  if (!isAuthenticated || !isAdmin) {
+    return (
+      <div className="mx-auto max-w-lg py-10 text-center">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-8 dark:border-red-500/40 dark:bg-[#111a2e]">
+          <Shield className="mx-auto h-10 w-10 text-red-600 dark:text-red-400" />
+          <h1 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+            Admin Access Required
+          </h1>
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+            This control centre is restricted to authorized administrators.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading && !overview) {
+    return (
+      <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+        Loading admin telemetry...
+      </div>
+    );
+  }
+
+  const match = overview?.match;
+  const sb = match?.scoreboard;
+  const sim = overview?.simulator;
+  const ws = overview?.websocket;
+  const ai = overview?.commentaryStats;
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <Shield className="h-4 w-4" />
+            Admin Control Centre
+          </div>
+          <h1 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+            Demo Match & Simulator Operations
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={actionBusy || sim?.running}
+            onClick={() => sendSimCommand('start')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-40"
+          >
+            <Play className="h-3.5 w-3.5" /> Start
+          </button>
+          <button
+            type="button"
+            disabled={actionBusy || !sim?.running}
+            onClick={() => sendSimCommand('stop')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-40"
+          >
+            <Square className="h-3.5 w-3.5" /> Stop
+          </button>
+          <button
+            type="button"
+            disabled={actionBusy}
+            onClick={() => sendSimCommand('step')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-[#243252] dark:bg-[#16223a] dark:text-white"
+          >
+            <StepForward className="h-3.5 w-3.5" /> Bowl 1 Ball
+          </button>
+          <button
+            type="button"
+            disabled={actionBusy}
+            onClick={() => sendSimCommand('restart')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-[#243252] dark:bg-[#16223a] dark:text-white"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> Restart Match Cycle
+          </button>
+          <button
+            type="button"
+            onClick={fetchOverview}
+            aria-label="Refresh overview"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-600 hover:bg-slate-50 dark:border-[#243252] dark:bg-[#16223a] dark:text-slate-300"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 dark:border-red-500/40 dark:bg-red-950/40 dark:text-red-200">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Demo Match Score</span>
+            <Activity className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          </div>
+          <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+            {sb ? `${sb.battingTeam} ${sb.totalRuns}/${sb.wickets}` : '—'}
+          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Innings {sb?.innings || 1} • Overs {sb?.overs || '0.0'} • Seq #{match?.lastSeq || 0}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Simulator Status</span>
+            <Cpu className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          </div>
+          <p className="mt-2 text-2xl font-black">
+            <span
+              className={
+                sim?.running
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-red-600 dark:text-red-400'
+              }
+            >
+              {sim?.running ? 'RUNNING' : 'PAUSED'}
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Interval: {sim?.intervalMs}ms • Session balls: {sim?.totalSimulatedBalls}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Connected WS Fans</span>
+            <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          </div>
+          <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+            {ws?.total ?? 0}
+          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Demo room: {ws?.byMatch?.demo ?? 0} active sockets
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>AI Commentary Queue</span>
+            <RefreshCw className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-3 text-sm font-bold tabular-nums">
+            <span className="text-emerald-600 dark:text-emerald-400">
+              {ai?.completed ?? 0} Done
+            </span>
+            <span className="text-amber-600 dark:text-amber-300">{ai?.pending ?? 0} Pending</span>
+            <span className="text-red-600 dark:text-red-400">{ai?.failed ?? 0} Failed</span>
+          </div>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Async Gemini Worker</p>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
+        <div className="border-b border-slate-200 bg-slate-50/80 px-5 py-3.5 dark:border-[#1f2c47] dark:bg-[#0e1629]">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+            Recent Delivery History
+          </h2>
+        </div>
+        <div className="p-5 overflow-x-auto">
+          <table className="w-full text-xs text-left">
+            <thead className="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1f2c47]">
+              <tr>
+                <th className="py-2">Seq</th>
+                <th className="py-2">Over.Ball</th>
+                <th className="py-2">Batter</th>
+                <th className="py-2">Bowler</th>
+                <th className="py-2">Runs</th>
+                <th className="py-2">AI Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-[#1a2540]">
+              {[...(match?.recentBalls || [])]
+                .reverse()
+                .slice(0, 15)
+                .map((b) => (
+                  <tr key={b.seq}>
+                    <td className="py-2 font-mono text-slate-500 dark:text-slate-400">#{b.seq}</td>
+                    <td className="py-2 font-mono text-slate-800 dark:text-slate-200">
+                      Inn {b.innings} • {b.over - 1}.{b.ball}
+                    </td>
+                    <td className="py-2 font-medium text-slate-900 dark:text-white">{b.batter}</td>
+                    <td className="py-2 text-slate-600 dark:text-slate-300">{b.bowler}</td>
+                    <td className="py-2 font-bold text-blue-600 dark:text-blue-400">
+                      {b.wicket ? 'WICKET' : `${b.runs} (${b.extraType})`}
+                    </td>
+                    <td className="py-2">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          b.commentaryStatus === 'completed'
+                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                            : b.commentaryStatus === 'failed'
+                              ? 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300'
+                              : 'bg-slate-100 text-slate-600 dark:bg-[#192540] dark:text-slate-300'
+                        }`}
+                      >
+                        {b.commentaryStatus}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
