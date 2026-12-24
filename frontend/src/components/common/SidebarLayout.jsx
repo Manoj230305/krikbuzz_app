@@ -8,9 +8,12 @@ import {
   Menu,
   MessageSquare,
   Moon,
+  Play,
   Radio,
+  RotateCcw,
   Shield,
   Sparkles,
+  Square,
   Sun,
   Target,
   Trophy,
@@ -19,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useDemo } from '../../context/DemoContext';
 import { PlayerAvatar } from './PlayerAvatar';
 
 function CricketBrandLogo() {
@@ -94,6 +98,7 @@ function ThemeSwitch({ isDark, onToggle }) {
 export function SidebarLayout({ children }) {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const { demoRunning, demoCompleted, simBusy, triggerSimulatorAction } = useDemo();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -252,18 +257,91 @@ export function SidebarLayout({ children }) {
             </button>
 
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                LIVE
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+              {demoCompleted ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  COMPLETED
+                </span>
+              ) : demoRunning ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  LIVE
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-500/10 border border-slate-400/30 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+                  PAUSED
+                </span>
+              )}
+              <span className="hidden sm:inline text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
                 T20 <span className="mx-1 text-slate-300 dark:text-slate-600">|</span> Demo Match
               </span>
             </div>
           </div>
 
-          {/* Top-Right: Elegant Sliding Theme Switch + User Profile + Auth */}
-          <div className="flex items-center gap-3">
+          {/* Top-Right: Neat Demo Control Capsule + Sliding Theme Switch + User Profile + Auth */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Demo Start / Stop Pill near Light/Dark Toggle */}
+            <div className="inline-flex h-8 items-center gap-1 rounded-full border border-[#d6e0f0] bg-[#eef3fb] p-0.5 shadow-2xs dark:border-[#253456] dark:bg-[#131d35]">
+              <span className="hidden sm:inline-flex items-center gap-1.5 pl-2.5 pr-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 select-none">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    demoRunning
+                      ? 'bg-emerald-500 animate-pulse'
+                      : demoCompleted
+                        ? 'bg-amber-500'
+                        : 'bg-slate-400'
+                  }`}
+                />
+                <span>Demo</span>
+              </span>
+
+              <button
+                type="button"
+                disabled={simBusy}
+                onClick={() => triggerSimulatorAction(demoRunning ? 'stop' : 'start')}
+                title={
+                  isAdmin
+                    ? demoRunning
+                      ? 'Stop live demo simulation'
+                      : demoCompleted
+                        ? 'Start a fresh demo match cycle'
+                        : 'Start live demo simulation'
+                    : 'Sign in as admin to start or stop demo'
+                }
+                className={`inline-flex h-[26px] items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                  demoRunning
+                    ? 'bg-rose-500/15 text-rose-600 hover:bg-rose-600 hover:text-white dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500 dark:hover:text-white'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400'
+                }`}
+              >
+                {demoRunning ? (
+                  <>
+                    <Square className="h-2.5 w-2.5 fill-current" />
+                    <span>Stop</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-2.5 w-2.5 fill-current" />
+                    <span>{demoCompleted ? 'New Match' : 'Start'}</span>
+                  </>
+                )}
+              </button>
+
+              {isAdmin && (
+                <button
+                  type="button"
+                  disabled={simBusy}
+                  onClick={() => triggerSimulatorAction('restart')}
+                  title="Restart demo match cycle"
+                  aria-label="Restart demo match"
+                  className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-full text-slate-500 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+
             <ThemeSwitch isDark={isDark} onToggle={toggleTheme} />
 
             {isAuthenticated ? (

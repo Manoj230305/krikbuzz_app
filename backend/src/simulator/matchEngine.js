@@ -287,7 +287,7 @@ export async function processDelivery(matchSlugOrId, customOutcome = null) {
           newInningsId: secondInnings.id,
         };
       } else {
-        // Match completed -> compute result and start a new T20 cycle
+        // Match completed -> compute result and mark match completed so final scorecard & result remain visible
         let winner = 'Tie';
         let resultSummary = 'Match tied!';
         const target = cycle.target_runs || 1;
@@ -306,12 +306,18 @@ export async function processDelivery(matchSlugOrId, customOutcome = null) {
           [winner, resultSummary, cycle.id]
         );
 
-        const nextCycleData = await createNewMatchCycle(client, match);
+        await client.query(
+          `UPDATE matches
+           SET status = 'completed', result_summary = $1, updated_at = NOW()
+           WHERE id = $2`,
+          [resultSummary, match.id]
+        );
+
         cycleTransition = {
-          type: 'match_restarted',
-          previousWinner: winner,
+          type: 'match_completed',
+          winner,
           resultSummary,
-          newCycleNumber: nextCycleData.cycle.cycle_number,
+          cycleNumber: cycle.cycle_number,
         };
       }
     }

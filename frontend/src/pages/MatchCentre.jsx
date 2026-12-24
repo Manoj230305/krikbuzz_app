@@ -58,6 +58,8 @@ export function MatchCentre() {
     refreshAll,
     fetchPredictions,
     setChatMessages,
+    controlSimulator,
+    simBusy,
   } = useMatchState(id);
 
   if (loading) {
@@ -92,6 +94,8 @@ export function MatchCentre() {
           connectionStatus={connectionStatus}
           lastSeq={lastSeq}
           onReconnect={reconnectNow}
+          onSimulatorAction={controlSimulator}
+          simBusy={simBusy}
         />
 
         <div className="flex items-center gap-2 overflow-x-auto pb-1">

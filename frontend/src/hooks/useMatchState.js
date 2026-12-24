@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../services/api';
+import { api, extractErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useDemo } from '../context/DemoContext';
 import { useMatchSocket } from './useMatchSocket';
 
 export function useMatchState(matchId = 'demo') {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
   const { addToast } = useToast();
+  const { syncFromMatch, actionVersion } = useDemo();
 
   const [match, setMatch] = useState(null);
   const [balls, setBalls] = useState([]);
@@ -15,11 +17,15 @@ export function useMatchState(matchId = 'demo') {
   const [myPredictions, setMyPredictions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [simBusy, setSimBusy] = useState(false);
 
   const fetchMatch = useCallback(async () => {
     const { data } = await api.get(`/matches/${matchId}`);
     const m = data.match;
     setMatch(m);
+    if (matchId === 'demo') {
+      syncFromMatch(m);
+    }
     if (Array.isArray(m.recentBalls)) {
       setBalls((prev) => {
         const bySeq = new Map();
@@ -31,7 +37,7 @@ export function useMatchState(matchId = 'demo') {
       });
     }
     return m;
-  }, [matchId]);
+  }, [matchId, syncFromMatch]);
 
   const fetchLeaderboard = useCallback(async () => {
     const { data } = await api.get(`/matches/${matchId}/leaderboard`);
@@ -75,6 +81,12 @@ export function useMatchState(matchId = 'demo') {
   useEffect(() => {
     refreshAll();
   }, [refreshAll]);
+
+  useEffect(() => {
+    if (matchId === 'demo' && actionVersion > 0) {
+      fetchMatch().catch(() => {});
+    }
+  }, [matchId, actionVersion, fetchMatch]);
 
   const handleBall = useCallback(
     (ballEvent) => {
@@ -153,10 +165,38 @@ export function useMatchState(matchId = 'demo') {
 
   const handleMatchState = useCallback(
     (evt) => {
-      if (evt?.transition?.type === 'match_restarted') {
+      if (evt?.simulator) {
+        setMatch((prev) => (prev ? { ...prev, simulator: evt.simulator } : prev));
+        if (matchId === 'demo') {
+          syncFromMatch({ slug: 'demo', simulator: evt.simulator });
+        }
+      }
+      if (evt?.transition?.type === 'match_completed') {
+        setMatch((prev) =>
+          prev
+            ? {
+                ...prev,
+                status: 'completed',
+                resultSummary: evt.transition.resultSummary,
+              }
+            : prev
+        );
+        if (matchId === 'demo') {
+          syncFromMatch({ slug: 'demo', status: 'completed' });
+        }
+        addToast({
+          type: 'success',
+          title: 'Match Completed!',
+          message: evt.transition.resultSummary || 'Final result declared.',
+          duration: 6000,
+        });
+      } else if (
+        evt?.transition?.type === 'match_restarted' ||
+        evt?.transition?.type === 'admin_restarted'
+      ) {
         addToast({
           type: 'info',
-          title: 'New T20 Match Cycle Started',
+          title: 'New T20 Match Started',
           message: evt.transition.resultSummary || 'Fresh innings underway!',
         });
       } else if (evt?.transition?.type === 'innings_change') {
@@ -169,7 +209,40 @@ export function useMatchState(matchId = 'demo') {
       fetchMatch().catch(() => {});
       fetchPredictions().catch(() => {});
     },
-    [addToast, fetchMatch, fetchPredictions]
+    [addToast, fetchMatch, fetchPredictions, matchId, syncFromMatch]
+  );
+
+  const controlSimulator = useCallback(
+    async (action) => {
+      if (!isAdmin) {
+        addToast({
+          type: 'error',
+          title: 'Admin Access Required',
+          message: 'Sign in as admin to start, stop, or restart the live demo.',
+        });
+        return;
+      }
+      setSimBusy(true);
+      try {
+        const { data } = await api.post(`/matches/${matchId}/simulate`, { action });
+        if (data?.status) {
+          setMatch((prev) => (prev ? { ...prev, simulator: data.status } : prev));
+          if (matchId === 'demo') {
+            syncFromMatch({ slug: 'demo', simulator: data.status });
+          }
+        }
+        await fetchMatch();
+      } catch (err) {
+        addToast({
+          type: 'error',
+          title: 'Simulator Action Failed',
+          message: extractErrorMessage(err, 'Could not update simulator'),
+        });
+      } finally {
+        setSimBusy(false);
+      }
+    },
+    [isAdmin, matchId, addToast, fetchMatch, syncFromMatch]
   );
 
   const { connectionStatus, lastSeq, reconnectNow } = useMatchSocket({
@@ -198,5 +271,7 @@ export function useMatchState(matchId = 'demo') {
     fetchLeaderboard,
     fetchPredictions,
     setChatMessages,
+    controlSimulator,
+    simBusy,
   };
 }

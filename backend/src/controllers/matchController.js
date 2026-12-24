@@ -7,6 +7,7 @@ import {
   formatOvers,
 } from '../utils/cricketMath.js';
 import { simulatorWorker } from '../simulator/simulatorWorker.js';
+import { eventBus } from '../services/eventBus.js';
 import { socketServer } from '../websocket/socketServer.js';
 import { mapDbBallToEvent } from '../websocket/replayManager.js';
 
@@ -189,7 +190,12 @@ export async function listMatches(_req, res, next) {
     const { rows } = await query(
       `SELECT * FROM matches
        ORDER BY
-         CASE status WHEN 'live' THEN 0 WHEN 'completed' THEN 1 ELSE 2 END ASC,
+         CASE
+           WHEN slug = 'demo' THEN 0
+           WHEN status = 'live' THEN 1
+           WHEN status = 'completed' THEN 2
+           ELSE 3
+         END ASC,
          created_at ASC`
     );
     const matches = await Promise.all(rows.map((m) => buildMatchSummary(m)));
@@ -266,11 +272,23 @@ export async function simulateControl(req, res, next) {
 
     if (action === 'start') {
       const status = simulatorWorker.start();
+      await eventBus.publish(match.slug, {
+        type: 'match_state',
+        matchId: match.slug,
+        simulator: status,
+        transition: { type: 'simulator_started' },
+      });
       return res.status(200).json({ status, action });
     }
 
     if (action === 'stop') {
       const status = simulatorWorker.stop();
+      await eventBus.publish(match.slug, {
+        type: 'match_state',
+        matchId: match.slug,
+        simulator: status,
+        transition: { type: 'simulator_stopped' },
+      });
       return res.status(200).json({ status, action });
     }
 

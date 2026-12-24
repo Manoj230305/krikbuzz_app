@@ -366,6 +366,63 @@ describeWithDb('Krikbuzz Live Full Integration, WebSocket & 50-Client Load Tests
     );
   }, 15000);
 
+  it('marks match completed with result when Innings 2 finishes and starts a new cycle on resume', async () => {
+    const slug = `test-sim-complete-${Date.now()}`;
+    const { withTransaction } = await import('../src/db/pool.js');
+    const { createNewMatchCycle } = await import('../src/services/matchInitService.js');
+    await withTransaction(async (client) => {
+      const { rows } = await client.query(
+        `INSERT INTO matches (slug, team_a, team_b, format, status, current_innings, last_seq)
+         VALUES ($1, 'India', 'Australia', 'T20', 'live', 1, 0)
+         RETURNING *`,
+        [slug]
+      );
+      await createNewMatchCycle(client, rows[0]);
+    });
+
+    // End Innings 1 with 10 wickets (10 balls, 10 runs total)
+    let res;
+    for (let i = 0; i < 10; i += 1) {
+      res = await processDelivery(slug, {
+        batRuns: 0,
+        extras: 0,
+        totalRuns: 0,
+        extraType: 'none',
+        isLegal: true,
+        isWicket: true,
+        wicketType: 'bowled',
+      });
+    }
+    expect(res.cycleTransition?.type).toBe('innings_change');
+    expect(res.cycleTransition?.targetRuns).toBe(1);
+
+    // End Innings 2 by chasing target with 4 runs
+    const winRes = await processDelivery(slug, {
+      batRuns: 4,
+      extras: 0,
+      totalRuns: 4,
+      extraType: 'none',
+      isLegal: true,
+      isWicket: false,
+      wicketType: null,
+    });
+    expect(winRes.cycleTransition?.type).toBe('match_completed');
+    expect(winRes.cycleTransition?.resultSummary).toContain('won by 10 wickets');
+
+    // Verify GET /api/matches/:slug shows completed status and resultSummary
+    const detail = await request(app).get(`/api/matches/${slug}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.match.status).toBe('completed');
+    expect(detail.body.match.resultSummary).toContain('won by 10 wickets');
+
+    // Resuming delivery starts Cycle #2 cleanly without deleting Cycle #1
+    const nextCycleBall = await processDelivery(slug);
+    expect(nextCycleBall.ballEvent.cycleNumber).toBe(2);
+    const detail2 = await request(app).get(`/api/matches/${slug}`);
+    expect(detail2.body.match.status).toBe('live');
+    expect(detail2.body.match.previousCycles.length).toBe(1);
+  });
+
   it('delivers ball events to 50 simultaneous WebSocket clients within 1 second', async () => {
     const clients = await Promise.all(
       Array.from({ length: 50 }, () => connectWs(`${wsBaseUrl}?matchId=demo`))

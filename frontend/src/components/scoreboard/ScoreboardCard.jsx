@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react';
+import { Trophy, Users } from 'lucide-react';
 import { ConnectionBadge } from '../common/ConnectionBadge';
 import { TeamBadge, TeamFlagCard, getTeamShortCode } from '../common/TeamBadge';
 
@@ -38,7 +38,13 @@ export function DeliveryPill({ ball }) {
   );
 }
 
-export function ScoreboardCard({ match, balls, connectionStatus, lastSeq, onReconnect }) {
+export function ScoreboardCard({
+  match,
+  balls,
+  connectionStatus,
+  lastSeq,
+  onReconnect,
+}) {
   const sb = match?.scoreboard;
 
   if (!match) {
@@ -106,6 +112,8 @@ export function ScoreboardCard({ match, balls, connectionStatus, lastSeq, onReco
   const oppositionTeam =
     sb.innings === 2 && firstInnings ? firstInnings.battingTeam : sb.bowlingTeam;
 
+  const isCompleted = match.status === 'completed';
+
   return (
     <section
       aria-label="Live Scoreboard"
@@ -131,13 +139,19 @@ export function ScoreboardCard({ match, balls, connectionStatus, lastSeq, onReco
           style={{ background: 'radial-gradient(circle, #e0f2fe 0%, transparent 70%)' }}
         />
 
-        {/* Top Centered Innings Pill */}
+        {/* Top Centered Innings / Completed Pill */}
         <div className="relative z-10 flex justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-900/15 bg-slate-900/85 px-4 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-slate-900/65">
-            {match.status === 'completed'
-              ? `Result • ${match.resultSummary}`
+          <span
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-xs font-bold shadow-sm backdrop-blur-md ${
+              isCompleted
+                ? 'border-amber-400/40 bg-slate-900/90 text-amber-300'
+                : 'border-slate-900/15 bg-slate-900/85 text-white dark:border-white/15 dark:bg-slate-900/65'
+            }`}
+          >
+            {isCompleted
+              ? `COMPLETED • ${match.resultSummary || 'Match Finished'}`
               : `${battingCode} ${sb.innings === 1 ? '1st' : '2nd'} Innings`}
-            {match.status !== 'completed' && sb.innings === 2 && sb.targetRuns != null && (
+            {!isCompleted && sb.innings === 2 && sb.targetRuns != null && (
               <span className="text-amber-300 font-bold">• Target {sb.targetRuns}</span>
             )}
           </span>
@@ -182,22 +196,34 @@ export function ScoreboardCard({ match, balls, connectionStatus, lastSeq, onReco
           </div>
         </div>
 
-        {/* Centered Current Over Pill Bar */}
+        {/* Centered Result Banner (when completed) OR Current Over Glass Pill Bar */}
         <div className="relative z-10 mt-5 flex justify-center">
-          <div className="inline-flex flex-col items-center rounded-2xl border border-white/25 bg-slate-900/80 px-5 py-2.5 text-white shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-slate-950/65">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-200 mb-2">
-              Current Over • Over {sb.currentOverNumber}
-            </span>
-            <div className="flex items-center gap-2 flex-wrap justify-center">
-              {currentOverDeliveries.length > 0 ? (
-                currentOverDeliveries.map((b) => <DeliveryPill key={b.seq} ball={b} />)
-              ) : (
-                <span className="text-xs text-slate-300 italic px-4">
-                  Waiting for first ball of over...
-                </span>
-              )}
+          {isCompleted ? (
+            <div className="inline-flex flex-col items-center rounded-2xl border border-amber-300/35 bg-slate-950/80 px-6 py-3 text-white shadow-lg backdrop-blur-md">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                <Trophy className="h-4 w-4" />
+                <span>Match Completed</span>
+              </div>
+              <p className="mt-1 text-sm sm:text-base font-bold text-white">
+                {match.resultSummary || 'Final result declared'}
+              </p>
             </div>
-          </div>
+          ) : (
+            <div className="inline-flex flex-col items-center rounded-2xl border border-white/25 bg-slate-900/80 px-5 py-2.5 text-white shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-slate-950/65">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-200 mb-2">
+                Current Over • Over {sb.currentOverNumber}
+              </span>
+              <div className="flex items-center gap-2 flex-wrap justify-center">
+                {currentOverDeliveries.length > 0 ? (
+                  currentOverDeliveries.map((b) => <DeliveryPill key={b.seq} ball={b} />)
+                ) : (
+                  <span className="text-xs text-slate-300 italic px-4">
+                    Waiting for first ball of over...
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -229,7 +255,7 @@ export function ScoreboardCard({ match, balls, connectionStatus, lastSeq, onReco
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2.5">
           <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
             <Users className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
             <span className="font-semibold tabular-nums">{match.connectedFans ?? 0}</span>

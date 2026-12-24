@@ -24,7 +24,7 @@ class SimulatorWorker {
     }
     this.running = true;
     this.lastError = null;
-    this.scheduleNext(300);
+    this.scheduleNext(150);
     console.log(`[Simulator] Started (interval=${this.intervalMs}ms)`);
     return this.getStatus();
   }
@@ -54,13 +54,16 @@ class SimulatorWorker {
       await createNewMatchCycle(client, match);
     });
 
+    const status = this.start();
+
     await eventBus.publish('demo', {
       type: 'match_state',
       matchId: 'demo',
+      simulator: status,
       transition: { type: 'admin_restarted' },
     });
 
-    return this.start();
+    return status;
   }
 
   scheduleNext(delay = this.intervalMs) {
@@ -110,10 +113,14 @@ class SimulatorWorker {
       }
 
       if (result.cycleTransition) {
+        if (result.cycleTransition.type === 'match_completed') {
+          this.stop();
+        }
         await eventBus.publish(result.matchSlug, {
           type: 'match_state',
           matchId: result.matchSlug,
           transition: result.cycleTransition,
+          simulator: this.getStatus(),
         });
       }
 

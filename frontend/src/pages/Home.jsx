@@ -164,6 +164,8 @@ export function Home() {
     reconnectNow,
     fetchPredictions,
     setChatMessages,
+    controlSimulator,
+    simBusy,
   } = useMatchState('demo');
 
   useEffect(() => {
@@ -205,6 +207,8 @@ export function Home() {
           connectionStatus={connectionStatus}
           lastSeq={lastSeq}
           onReconnect={reconnectNow}
+          onSimulatorAction={controlSimulator}
+          simBusy={simBusy}
         />
 
         {/* Horizontal Floating Pill Tabs (matches Light & Dark reference mockups) */}

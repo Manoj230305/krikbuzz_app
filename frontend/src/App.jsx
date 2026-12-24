@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { DemoProvider } from './context/DemoContext';
 import { SidebarLayout } from './components/common/SidebarLayout';
 import { Home } from './pages/Home';
 import { MatchCentre } from './pages/MatchCentre';
@@ -17,18 +18,20 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <ToastProvider>
-            <SidebarLayout>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/matches" element={<AllMatches />} />
-                <Route path="/match/:id" element={<MatchCentre />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<Signup />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </SidebarLayout>
+            <DemoProvider>
+              <SidebarLayout>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/matches" element={<AllMatches />} />
+                  <Route path="/match/:id" element={<MatchCentre />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/signup" element={<Signup />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </SidebarLayout>
+            </DemoProvider>
           </ToastProvider>
         </AuthProvider>
       </BrowserRouter>

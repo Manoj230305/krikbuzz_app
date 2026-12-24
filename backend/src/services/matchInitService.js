@@ -82,7 +82,7 @@ export async function createNewMatchCycle(client, match) {
 
   await client.query(
     `UPDATE matches
-     SET status = 'live', current_innings = 1, current_cycle_id = $1, updated_at = NOW()
+     SET status = 'live', current_innings = 1, current_cycle_id = $1, result_summary = NULL, updated_at = NOW()
      WHERE id = $2`,
     [cycle.id, match.id]
   );
