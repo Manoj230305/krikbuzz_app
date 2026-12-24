@@ -376,6 +376,7 @@ export async function processDelivery(matchSlugOrId, customOutcome = null) {
       overNumber: currentOverNumber,
       isOverCompleted,
       isInningsCompleted,
+      cycleTransition,
     };
   });
 }

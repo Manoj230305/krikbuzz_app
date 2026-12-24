@@ -7,16 +7,33 @@ import matchRoutes from './routes/matchRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { AppError, errorHandler } from './middleware/errorHandler.js';
 
+function buildCorsOrigin() {
+  if (env.frontendOrigin === '*') return true;
+  const configured = env.frontendOrigin
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  const allowed = new Set([
+    ...configured,
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+  ]);
+  return (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowed.has(normalized)) return callback(null, true);
+    return callback(new AppError('Origin not allowed by CORS', 403, 'CORS_FORBIDDEN'));
+  };
+}
+
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(helmet());
   app.use(
     cors({
-      origin:
-        env.frontendOrigin === '*'
-          ? true
-          : [env.frontendOrigin, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+      origin: buildCorsOrigin(),
       credentials: true,
     })
   );

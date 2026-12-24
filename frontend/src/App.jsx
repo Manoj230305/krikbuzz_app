@@ -25,6 +25,7 @@ export default function App() {
                   <Route path="/matches" element={<AllMatches />} />
                   <Route path="/match/:id" element={<MatchCentre />} />
                   <Route path="/login" element={<Login />} />
+                  <Route path="/admin/login" element={<Login isAdminLogin />} />
                   <Route path="/signup" element={<Signup />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/admin" element={<Admin />} />

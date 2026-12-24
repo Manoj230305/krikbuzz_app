@@ -9,6 +9,17 @@ import { simulatorWorker } from './simulator/simulatorWorker.js';
 import { commentaryWorker } from './jobs/commentaryWorker.js';
 
 async function startServer() {
+  if (
+    env.nodeEnv === 'production' &&
+    (!env.jwtSecret ||
+      env.jwtSecret.includes('change_this') ||
+      env.jwtSecret.includes('dev_secret'))
+  ) {
+    console.warn(
+      '[Security Warning] JWT_SECRET is using a default placeholder in production. Set a strong random JWT_SECRET.'
+    );
+  }
+
   await seedDatabase();
   await eventBus.init();
 

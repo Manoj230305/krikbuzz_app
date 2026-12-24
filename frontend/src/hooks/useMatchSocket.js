@@ -1,13 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 function buildWsUrl(matchId, sinceSeq) {
-  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const baseHost = import.meta.env.VITE_WS_HOST || window.location.host;
   const params = new URLSearchParams({ matchId });
   if (sinceSeq !== null && sinceSeq !== undefined && sinceSeq > 0) {
     params.set('since', String(sinceSeq));
   }
-  return `${wsProtocol}//${baseHost}/ws?${params.toString()}`;
+
+  const explicitWsUrl = import.meta.env.VITE_WS_URL?.trim();
+  if (explicitWsUrl) {
+    const clean = explicitWsUrl.replace(/\/+$/, '');
+    const withPath = clean.endsWith('/ws') ? clean : `${clean}/ws`;
+    return `${withPath}?${params.toString()}`;
+  }
+
+  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  let baseHost = import.meta.env.VITE_WS_HOST?.trim();
+  let proto = wsProtocol;
+
+  if (!baseHost) {
+    const apiUrl = import.meta.env.VITE_API_URL?.trim();
+    if (apiUrl && /^https?:\/\//i.test(apiUrl)) {
+      try {
+        const parsedApi = new URL(apiUrl);
+        baseHost = parsedApi.host;
+        proto = parsedApi.protocol === 'https:' ? 'wss:' : 'ws:';
+      } catch {
+        baseHost = window.location.host;
+      }
+    } else {
+      baseHost = window.location.host;
+    }
+  }
+
+  return `${proto}//${baseHost}/ws?${params.toString()}`;
 }
 
 export function useMatchSocket({

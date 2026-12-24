@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Activity,
   Cpu,
@@ -8,6 +9,7 @@ import {
   Shield,
   Square,
   StepForward,
+  UserCheck,
   Users,
 } from 'lucide-react';
 import { api, extractErrorMessage } from '../services/api';
@@ -77,6 +79,13 @@ export function Admin() {
           <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
             This control centre is restricted to authorized administrators.
           </p>
+          <Link
+            to="/admin/login"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition-colors"
+          >
+            <Shield className="h-3.5 w-3.5" />
+            <span>Go to Admin Login</span>
+          </Link>
         </div>
       </div>
     );
@@ -94,7 +103,14 @@ export function Admin() {
   const sb = match?.scoreboard;
   const sim = overview?.simulator;
   const ws = overview?.websocket;
-  const ai = overview?.commentaryStats;
+  const userCounts = (overview?.usersByRole || []).reduce(
+    (acc, row) => {
+      acc[row.role] = row.count;
+      acc.total += row.count;
+      return acc;
+    },
+    { fan: 0, admin: 0, total: 0 }
+  );
 
   return (
     <div className="space-y-5">
@@ -196,30 +212,31 @@ export function Admin() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Connected WS Fans</span>
+            <span>Registered Users</span>
             <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
           </div>
           <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
-            {ws?.total ?? 0}
+            {userCounts.total}
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Demo room: {ws?.byMatch?.demo ?? 0} active sockets
+            {userCounts.fan} Fans • {userCounts.admin} Admin
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>AI Commentary Queue</span>
-            <RefreshCw className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-3 text-sm font-bold tabular-nums">
-            <span className="text-emerald-600 dark:text-emerald-400">
-              {ai?.completed ?? 0} Done
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Live Users</span>
             </span>
-            <span className="text-amber-600 dark:text-amber-300">{ai?.pending ?? 0} Pending</span>
-            <span className="text-red-600 dark:text-red-400">{ai?.failed ?? 0} Failed</span>
+            <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Async Gemini Worker</p>
+          <p className="mt-2 text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+            {ws?.total ?? 0}
+          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Online now • Demo room: {ws?.byMatch?.demo ?? 0}
+          </p>
         </div>
       </div>
 

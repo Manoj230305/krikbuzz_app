@@ -70,24 +70,21 @@ function ThemeSwitch({ isDark, onToggle }) {
       {/* Background icons */}
       <span className="flex w-full items-center justify-between px-1.5">
         <Sun
-          className={`h-3.5 w-3.5 transition-opacity duration-200 ${
-            isDark ? 'text-slate-500 opacity-60' : 'text-amber-500 opacity-0'
-          }`}
+          className={`h-3.5 w-3.5 transition-opacity duration-200 ${isDark ? 'text-slate-500 opacity-60' : 'text-amber-500 opacity-0'
+            }`}
         />
         <Moon
-          className={`h-3.5 w-3.5 transition-opacity duration-200 ${
-            isDark ? 'text-sky-300 opacity-0' : 'text-slate-400 opacity-70'
-          }`}
+          className={`h-3.5 w-3.5 transition-opacity duration-200 ${isDark ? 'text-sky-300 opacity-0' : 'text-slate-400 opacity-70'
+            }`}
         />
       </span>
 
       {/* Sliding thumb */}
       <span
-        className={`absolute left-1 flex h-6 w-6 items-center justify-center rounded-full shadow-sm transition-all duration-200 ${
-          isDark
-            ? 'translate-x-[30px] bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/30'
-            : 'translate-x-0 bg-white text-amber-500 ring-1 ring-slate-200/80'
-        }`}
+        className={`absolute left-1 flex h-6 w-6 items-center justify-center rounded-full shadow-sm transition-all duration-200 ${isDark
+          ? 'translate-x-[30px] bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/30'
+          : 'translate-x-0 bg-white text-amber-500 ring-1 ring-slate-200/80'
+          }`}
       >
         {isDark ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
       </span>
@@ -141,18 +138,16 @@ export function SidebarLayout({ children }) {
         key={item.to}
         to={item.to}
         onClick={() => setMobileOpen(false)}
-        className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
-          active
-            ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-600/20'
-            : 'text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white'
-        }`}
+        className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${active
+          ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-600/20'
+          : 'text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white'
+          }`}
       >
         <Icon
-          className={`h-4 w-4 shrink-0 transition-colors ${
-            active
-              ? 'text-white'
-              : 'text-slate-400 group-hover:text-blue-600 dark:text-slate-400 dark:group-hover:text-sky-400'
-          }`}
+          className={`h-4 w-4 shrink-0 transition-colors ${active
+            ? 'text-white'
+            : 'text-slate-400 group-hover:text-blue-600 dark:text-slate-400 dark:group-hover:text-sky-400'
+            }`}
         />
         <span className="truncate">{item.label}</span>
       </Link>
@@ -285,13 +280,12 @@ export function SidebarLayout({ children }) {
             <div className="inline-flex h-8 items-center gap-1 rounded-full border border-[#d6e0f0] bg-[#eef3fb] p-0.5 shadow-2xs dark:border-[#253456] dark:bg-[#131d35]">
               <span className="hidden sm:inline-flex items-center gap-1.5 pl-2.5 pr-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 select-none">
                 <span
-                  className={`h-2 w-2 rounded-full ${
-                    demoRunning
-                      ? 'bg-emerald-500 animate-pulse'
-                      : demoCompleted
-                        ? 'bg-amber-500'
-                        : 'bg-slate-400'
-                  }`}
+                  className={`h-2 w-2 rounded-full ${demoRunning
+                    ? 'bg-emerald-500 animate-pulse'
+                    : demoCompleted
+                      ? 'bg-amber-500'
+                      : 'bg-slate-400'
+                    }`}
                 />
                 <span>Demo</span>
               </span>
@@ -309,11 +303,10 @@ export function SidebarLayout({ children }) {
                         : 'Start live demo simulation'
                     : 'Sign in as admin to start or stop demo'
                 }
-                className={`inline-flex h-[26px] items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50 ${
-                  demoRunning
-                    ? 'bg-rose-500/15 text-rose-600 hover:bg-rose-600 hover:text-white dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500 dark:hover:text-white'
-                    : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400'
-                }`}
+                className={`inline-flex h-[26px] items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50 ${demoRunning
+                  ? 'bg-rose-500/15 text-rose-600 hover:bg-rose-600 hover:text-white dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500 dark:hover:text-white'
+                  : 'bg-blue-600 text-white hover:bg-blue-700 shadow-2xs dark:bg-blue-500 dark:text-white dark:hover:bg-blue-400'
+                  }`}
               >
                 {demoRunning ? (
                   <>
