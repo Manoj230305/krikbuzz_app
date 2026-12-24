@@ -11,10 +11,10 @@ Fans can watch live ball-by-ball updates, predict runs for upcoming overs, compe
 - Every simulated delivery triggers asynchronous **Google Gemini AI** ball-by-ball commentary (plus **Ask the Match** and **Fan Chat Moderation**).
 - Because this project runs on the **free tier of the Gemini API**, leaving the simulator running nonstop 24/7 would quickly burn through the free-tier API quota/credits.
 - To protect free-tier API usage:
+  - **The match stays paused by default (`SIMULATOR_AUTO_START=false`) when the backend starts** and will not generate balls automatically until an admin clicks **Start**.
   - **Only an Admin can Start, Stop, or Restart** the live `demo` match (protected server-side by JWT + `admin` role middleware).
   - Once Innings 2 finishes, the match marks itself **`completed`** and displays the final match result instead of restarting endlessly, until an admin clicks **New Match / Start** (or **Restart**).
   - Controls are available directly in the top navigation bar (**Demo Start / Stop**) and in the **Admin Console** (`/admin`).
-  - *Tip for hosting:* Set `SIMULATOR_AUTO_START=false` in `backend/.env` if you want the server to boot in a paused state until an admin starts the match.
 
 ---
 
@@ -84,7 +84,7 @@ ADMIN_PASSWORD=Admin@12345
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
 SIMULATOR_INTERVAL_MS=2500
-SIMULATOR_AUTO_START=true
+SIMULATOR_AUTO_START=false
 FRONTEND_ORIGIN=http://localhost:5173
 ```
 

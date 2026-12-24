@@ -136,7 +136,7 @@ export async function getLeaderboard(req, res, next) {
          COUNT(p.id)::int AS total_predictions
        FROM users u
        JOIN predictions p ON p.user_id = u.id
-       WHERE p.match_id = $1
+       WHERE p.match_id = $1 AND u.role = 'fan'
        GROUP BY u.id, u.name
        ORDER BY total_points DESC, exact_predictions DESC, total_predictions ASC, u.name ASC
        LIMIT 100`,

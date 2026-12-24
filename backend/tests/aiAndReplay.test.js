@@ -131,6 +131,61 @@ describe('AI Services (Mocked Gemini + Verified DB Facts)', () => {
     expect(mockQuery).not.toHaveBeenCalled();
   });
 
+  it('answers player-specific and top-bowler questions from verified PostgreSQL rows even if Gemini errors', async () => {
+    mockQuery
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id: 'm1',
+            team_a: 'India',
+            team_b: 'Australia',
+            format: 'T20',
+            current_cycle_id: 'c1',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        rows: [{ id: 'c1', cycle_number: 1, current_innings: 1, target_runs: null }],
+      })
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id: 'i1',
+            innings_number: 1,
+            batting_team: 'India',
+            bowling_team: 'Australia',
+            total_runs: 95,
+            wickets: 2,
+            legal_balls: 60,
+            current_bowler_name: 'Mitchell Starc',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            player_name: 'Virat Kohli',
+            team: 'India',
+            role_type: 'batting',
+            runs: 42,
+            balls_faced: 27,
+            fours: 5,
+            sixes: 1,
+            is_out: false,
+            innings_number: 1,
+          },
+        ],
+      });
+
+    mockGenerateText.mockRejectedValueOnce(new Error('503 Service Unavailable'));
+
+    const res = await answerMatchQuestion('m1', 'How many runs has Virat Kohli scored?');
+    expect(res.grounded).toBe(true);
+    expect(res.intent).toBe('player_stats');
+    expect(res.answer).toContain('Virat Kohli');
+    expect(res.answer).toContain('42 runs');
+  });
+
   it('returns safe fallback when DB has no verified match data yet', async () => {
     mockQuery
       .mockResolvedValueOnce({

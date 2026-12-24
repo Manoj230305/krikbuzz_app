@@ -22,6 +22,6 @@ export const env = {
   geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   redisUrl: process.env.REDIS_URL || '',
   simulatorIntervalMs: Number(process.env.SIMULATOR_INTERVAL_MS || 2500),
-  simulatorAutoStart: process.env.SIMULATOR_AUTO_START !== 'false',
+  simulatorAutoStart: process.env.SIMULATOR_AUTO_START === 'true',
   frontendOrigin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
 };

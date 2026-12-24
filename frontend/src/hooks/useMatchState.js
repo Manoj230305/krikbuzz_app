@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, extractErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -18,23 +18,35 @@ export function useMatchState(matchId = 'demo') {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [simBusy, setSimBusy] = useState(false);
+  const activeCycleIdRef = useRef(null);
 
   const fetchMatch = useCallback(async () => {
     const { data } = await api.get(`/matches/${matchId}`);
     const m = data.match;
+    const nextCycleId = m.cycle?.id || null;
+    const cycleChanged =
+      Boolean(activeCycleIdRef.current) &&
+      Boolean(nextCycleId) &&
+      activeCycleIdRef.current !== nextCycleId;
+    activeCycleIdRef.current = nextCycleId;
+
     setMatch(m);
     if (matchId === 'demo') {
       syncFromMatch(m);
     }
     if (Array.isArray(m.recentBalls)) {
-      setBalls((prev) => {
-        const bySeq = new Map();
-        for (const item of prev) bySeq.set(item.seq, item);
-        for (const item of m.recentBalls) bySeq.set(item.seq, item);
-        return Array.from(bySeq.values())
-          .sort((a, b) => a.seq - b.seq)
-          .slice(-60);
-      });
+      if (cycleChanged) {
+        setBalls([...m.recentBalls].sort((a, b) => a.seq - b.seq).slice(-60));
+      } else {
+        setBalls((prev) => {
+          const bySeq = new Map();
+          for (const item of prev) bySeq.set(item.seq, item);
+          for (const item of m.recentBalls) bySeq.set(item.seq, item);
+          return Array.from(bySeq.values())
+            .sort((a, b) => a.seq - b.seq)
+            .slice(-60);
+        });
+      }
     }
     return m;
   }, [matchId, syncFromMatch]);
@@ -190,10 +202,33 @@ export function useMatchState(matchId = 'demo') {
           message: evt.transition.resultSummary || 'Final result declared.',
           duration: 6000,
         });
-      } else if (
-        evt?.transition?.type === 'match_restarted' ||
-        evt?.transition?.type === 'admin_restarted'
-      ) {
+      } else if (evt?.transition?.type === 'admin_restarted') {
+        setBalls([]);
+        setMatch((prev) =>
+          prev
+            ? {
+                ...prev,
+                status: 'live',
+                resultSummary: null,
+                cycle: {
+                  ...(prev.cycle || {}),
+                  cycleNumber: evt.transition.cycleNumber ?? prev.cycle?.cycleNumber,
+                  tossWinner: evt.transition.tossWinner ?? null,
+                  tossDecision: evt.transition.tossDecision ?? null,
+                  tossSummary: evt.transition.tossSummary ?? null,
+                },
+              }
+            : prev
+        );
+        addToast({
+          type: 'info',
+          title: 'Match Reset to 0/0',
+          message: evt.transition.tossSummary
+            ? `${evt.transition.tossSummary}. Click Start to begin.`
+            : 'New cycle ready. Click Start to begin the match.',
+          duration: 5000,
+        });
+      } else if (evt?.transition?.type === 'match_restarted') {
         addToast({
           type: 'info',
           title: 'New T20 Match Started',

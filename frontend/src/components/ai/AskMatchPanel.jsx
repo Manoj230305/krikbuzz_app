@@ -6,8 +6,11 @@ import { useAuth } from '../../context/AuthContext';
 
 const SAMPLE_QUESTIONS = [
   'Who is the top scorer?',
+  'Who is bowling right now?',
+  'How many wickets have fallen?',
   'What is the current RR?',
   'What happened in the last over?',
+  'Match summary & venue',
 ];
 
 export function AskMatchPanel({ matchId }) {

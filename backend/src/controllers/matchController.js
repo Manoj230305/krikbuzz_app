@@ -138,6 +138,9 @@ async function buildMatchSummary(match) {
           targetRuns,
           winner: cycle.winner,
           resultSummary: cycle.result_summary,
+          tossWinner: cycle.toss_winner || null,
+          tossDecision: cycle.toss_decision || null,
+          tossSummary: cycle.toss_summary || null,
         }
       : null,
     scoreboard: currentInnings

@@ -59,16 +59,21 @@ export async function createNewMatchCycle(client, match) {
   );
   const nextCycleNumber = Number(maxRows[0].max_cycle) + 1;
 
-  // Alternate who bats first on subsequent cycles for variety, starting with India in cycle 1
-  const teamABatsFirst = nextCycleNumber % 2 === 1;
-  const battingTeam = teamABatsFirst ? match.team_a : match.team_b;
-  const bowlingTeam = teamABatsFirst ? match.team_b : match.team_a;
+  // Flip coin cleanly on each cycle for toss winner and bat/bowl decision
+  const tossWinner = Math.random() < 0.5 ? match.team_a : match.team_b;
+  const tossDecision = Math.random() < 0.5 ? 'bat' : 'bowl';
+  const otherTeam = tossWinner === match.team_a ? match.team_b : match.team_a;
+  const battingTeam = tossDecision === 'bat' ? tossWinner : otherTeam;
+  const bowlingTeam = tossDecision === 'bat' ? otherTeam : tossWinner;
+  const tossSummary = `${tossWinner} won the toss and opted to ${tossDecision}`;
 
   const { rows: cycleRows } = await client.query(
-    `INSERT INTO match_cycles (match_id, cycle_number, status, current_innings)
-     VALUES ($1, $2, 'live', 1)
+    `INSERT INTO match_cycles (
+      match_id, cycle_number, status, current_innings, toss_winner, toss_decision, toss_summary
+    )
+     VALUES ($1, $2, 'live', 1, $3, $4, $5)
      RETURNING *`,
-    [match.id, nextCycleNumber]
+    [match.id, nextCycleNumber, tossWinner, tossDecision, tossSummary]
   );
   const cycle = cycleRows[0];
 

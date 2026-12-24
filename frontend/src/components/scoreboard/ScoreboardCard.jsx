@@ -1,4 +1,4 @@
-import { Trophy, Users } from 'lucide-react';
+import { Coins, Trophy, Users } from 'lucide-react';
 import { ConnectionBadge } from '../common/ConnectionBadge';
 import { TeamBadge, TeamFlagCard, getTeamShortCode } from '../common/TeamBadge';
 
@@ -210,18 +210,40 @@ export function ScoreboardCard({
             </div>
           ) : (
             <div className="inline-flex flex-col items-center rounded-2xl border border-white/25 bg-slate-900/80 px-5 py-2.5 text-white shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-slate-950/65">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-200 mb-2">
-                Current Over • Over {sb.currentOverNumber}
-              </span>
-              <div className="flex items-center gap-2 flex-wrap justify-center">
-                {currentOverDeliveries.length > 0 ? (
-                  currentOverDeliveries.map((b) => <DeliveryPill key={b.seq} ball={b} />)
-                ) : (
-                  <span className="text-xs text-slate-300 italic px-4">
-                    Waiting for first ball of over...
+              {sb.innings === 1 && sb.legalBalls === 0 && currentOverDeliveries.length === 0 ? (
+                <div className="flex flex-col items-center text-center gap-1.5 py-0.5">
+                  {match.cycle?.tossSummary && (
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/15 px-3 py-1 text-xs font-bold text-amber-300">
+                      <Coins className="h-3.5 w-3.5 shrink-0" />
+                      <span>{match.cycle.tossSummary}</span>
+                    </div>
+                  )}
+                  <span className="text-[11px] font-medium text-slate-300 px-3">
+                    Waiting at 0/0 — Click Start to begin the match
                   </span>
-                )}
-              </div>
+                </div>
+              ) : (
+                <>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-200 mb-2">
+                    Current Over • Over {sb.currentOverNumber}
+                  </span>
+                  <div className="flex items-center gap-2 flex-wrap justify-center">
+                    {currentOverDeliveries.length > 0 ? (
+                      currentOverDeliveries.map((b) => <DeliveryPill key={b.seq} ball={b} />)
+                    ) : (
+                      <span className="text-xs text-slate-300 italic px-4">
+                        Waiting for first ball of over...
+                      </span>
+                    )}
+                  </div>
+                  {sb.innings === 1 && match.cycle?.tossSummary && (
+                    <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-amber-200/90">
+                      <Coins className="h-3 w-3 text-amber-300" />
+                      <span>{match.cycle.tossSummary}</span>
+                    </span>
+                  )}
+                </>
+              )}
             </div>
           )}
         </div>

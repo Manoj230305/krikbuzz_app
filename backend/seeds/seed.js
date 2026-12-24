@@ -190,6 +190,172 @@ async function seedExtraMatches(client) {
   }
 }
 
+async function seedCommunityEngagement(client, demoMatch) {
+  if (!demoMatch?.id || !demoMatch?.current_cycle_id) return;
+
+  const sampleFans = [
+    {
+      name: 'Arjun Mehta',
+      email: 'arjun.fan@krikbuzz.demo',
+      picks: [
+        { over: 1, bucket: '6-10', points: 10, actualRuns: 8 },
+        { over: 2, bucket: '11+', points: 10, actualRuns: 14 },
+        { over: 3, bucket: '6-10', points: 10, actualRuns: 7 },
+        { over: 4, bucket: '6-10', points: 10, actualRuns: 9 },
+        { over: 5, bucket: '0-5', points: 3, actualRuns: 6 },
+      ],
+    },
+    {
+      name: 'Priya Sharma',
+      email: 'priya.fan@krikbuzz.demo',
+      picks: [
+        { over: 1, bucket: '6-10', points: 10, actualRuns: 8 },
+        { over: 2, bucket: '6-10', points: 3, actualRuns: 14 },
+        { over: 3, bucket: '6-10', points: 10, actualRuns: 7 },
+        { over: 4, bucket: '6-10', points: 10, actualRuns: 9 },
+        { over: 5, bucket: '0-5', points: 3, actualRuns: 6 },
+      ],
+    },
+    {
+      name: 'Rohan Verma',
+      email: 'rohan.fan@krikbuzz.demo',
+      picks: [
+        { over: 1, bucket: '6-10', points: 10, actualRuns: 8 },
+        { over: 2, bucket: '11+', points: 10, actualRuns: 14 },
+        { over: 3, bucket: '11+', points: 3, actualRuns: 7 },
+        { over: 4, bucket: '11+', points: 3, actualRuns: 9 },
+        { over: 5, bucket: '11+', points: 3, actualRuns: 6 },
+      ],
+    },
+    {
+      name: 'Sneha Nair',
+      email: 'sneha.fan@krikbuzz.demo',
+      picks: [
+        { over: 1, bucket: '0-5', points: 3, actualRuns: 8 },
+        { over: 2, bucket: '11+', points: 10, actualRuns: 14 },
+        { over: 3, bucket: '6-10', points: 10, actualRuns: 7 },
+        { over: 4, bucket: '0-5', points: 0, actualRuns: 9 },
+      ],
+    },
+    {
+      name: 'Vikram Iyer',
+      email: 'vikram.fan@krikbuzz.demo',
+      picks: [
+        { over: 1, bucket: '6-10', points: 10, actualRuns: 8 },
+        { over: 2, bucket: '6-10', points: 3, actualRuns: 14 },
+        { over: 3, bucket: '0-5', points: 3, actualRuns: 7 },
+        { over: 4, bucket: '0-5', points: 0, actualRuns: 9 },
+      ],
+    },
+    {
+      name: 'Ananya Rao',
+      email: 'ananya.fan@krikbuzz.demo',
+      picks: [
+        { over: 1, bucket: '0-5', points: 3, actualRuns: 8 },
+        { over: 2, bucket: '6-10', points: 3, actualRuns: 14 },
+        { over: 3, bucket: '6-10', points: 10, actualRuns: 7 },
+      ],
+    },
+  ];
+
+  const defaultFanHash = await bcrypt.hash('FanDemo@123', 10);
+  const fanIds = {};
+
+  for (const fan of sampleFans) {
+    const { rows: existing } = await client.query(
+      'SELECT id FROM users WHERE email = $1',
+      [fan.email]
+    );
+    if (existing.length > 0) {
+      fanIds[fan.email] = existing[0].id;
+    } else {
+      const { rows: inserted } = await client.query(
+        `INSERT INTO users (name, email, password_hash, role)
+         VALUES ($1, $2, $3, 'fan')
+         RETURNING id`,
+        [fan.name, fan.email, defaultFanHash]
+      );
+      fanIds[fan.email] = inserted[0].id;
+    }
+  }
+
+  const { rows: predCheck } = await client.query(
+    `SELECT 1
+     FROM predictions p
+     JOIN users u ON u.id = p.user_id
+     WHERE p.match_id = $1 AND u.email LIKE '%.fan@krikbuzz.demo'
+     LIMIT 1`,
+    [demoMatch.id]
+  );
+
+  if (predCheck.length === 0) {
+    for (const fan of sampleFans) {
+      const userId = fanIds[fan.email];
+      for (const pick of fan.picks) {
+        await client.query(
+          `INSERT INTO predictions (
+            user_id, match_id, cycle_id, innings, over, bucket, points, actual_runs, status, scored_at
+          ) VALUES ($1, $2, $3, 1, $4, $5, $6, $7, 'scored', NOW())
+          ON CONFLICT (user_id, match_id, cycle_id, innings, over) DO NOTHING`,
+          [userId, demoMatch.id, demoMatch.current_cycle_id, pick.over, pick.bucket, pick.points, pick.actualRuns]
+        );
+      }
+    }
+  }
+
+  const { rows: chatCheck } = await client.query(
+    `SELECT 1
+     FROM chat_messages cm
+     JOIN users u ON u.id = cm.user_id
+     WHERE cm.match_id = $1 AND u.email LIKE '%.fan@krikbuzz.demo'
+     LIMIT 1`,
+    [demoMatch.id]
+  );
+
+  if (chatCheck.length === 0) {
+    const sampleChats = [
+      {
+        email: 'arjun.fan@krikbuzz.demo',
+        text: 'What a crisp start! Batting track looks super true under the lights.',
+        minsAgo: 8,
+      },
+      {
+        email: 'priya.fan@krikbuzz.demo',
+        text: 'Australia pace attack will test the middle overs though — crucial partnership here!',
+        minsAgo: 7,
+      },
+      {
+        email: 'rohan.fan@krikbuzz.demo',
+        text: 'Locked in 6-10 runs for the next over. Feeling confident!',
+        minsAgo: 5,
+      },
+      {
+        email: 'sneha.fan@krikbuzz.demo',
+        text: 'Clean strike rotation so far, zero risky shots needed right now.',
+        minsAgo: 4,
+      },
+      {
+        email: 'vikram.fan@krikbuzz.demo',
+        text: 'Checked Ask AI for the top scorer and run rate — instant verified stats!',
+        minsAgo: 2,
+      },
+      {
+        email: 'ananya.fan@krikbuzz.demo',
+        text: '185+ looks like par score on this pitch. Bring on the boundaries!',
+        minsAgo: 1,
+      },
+    ];
+
+    for (const msg of sampleChats) {
+      await client.query(
+        `INSERT INTO chat_messages (match_id, user_id, text, moderation_status, created_at)
+         VALUES ($1, $2, $3, 'approved', NOW() - ($4 * INTERVAL '1 minute'))`,
+        [demoMatch.id, fanIds[msg.email], msg.text, msg.minsAgo]
+      );
+    }
+  }
+}
+
 export async function seedDatabase() {
   await runMigrations();
 
@@ -229,11 +395,13 @@ export async function seedDatabase() {
     }
 
     if (!match.current_cycle_id) {
-      await createNewMatchCycle(client, match);
+      const created = await createNewMatchCycle(client, match);
+      match.current_cycle_id = created.cycle.id;
       console.log('[Seed] Initialized Cycle 1 Innings 1 for demo match');
     }
 
     await seedExtraMatches(client);
+    await seedCommunityEngagement(client, match);
 
     return match;
   });

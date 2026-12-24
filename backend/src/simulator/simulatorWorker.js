@@ -41,7 +41,7 @@ class SimulatorWorker {
 
   async restart() {
     this.stop();
-    await withTransaction(async (client) => {
+    const created = await withTransaction(async (client) => {
       const match = await resolveMatch('demo', client);
       if (match.current_cycle_id) {
         await client.query(
@@ -51,16 +51,22 @@ class SimulatorWorker {
           [match.current_cycle_id]
         );
       }
-      await createNewMatchCycle(client, match);
+      return createNewMatchCycle(client, match);
     });
 
-    const status = this.start();
+    const status = this.getStatus();
 
     await eventBus.publish('demo', {
       type: 'match_state',
       matchId: 'demo',
       simulator: status,
-      transition: { type: 'admin_restarted' },
+      transition: {
+        type: 'admin_restarted',
+        cycleNumber: created.cycle.cycle_number,
+        tossWinner: created.cycle.toss_winner,
+        tossDecision: created.cycle.toss_decision,
+        tossSummary: created.cycle.toss_summary,
+      },
     });
 
     return status;
