@@ -180,26 +180,26 @@ export function Admin() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
+      <div className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Demo Match Score</span>
-            <Activity className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <Activity className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
           </div>
-          <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+          <p className="mt-2 text-lg sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums leading-tight">
             {sb ? `${sb.battingTeam} ${sb.totalRuns}/${sb.wickets}` : '—'}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Innings {sb?.innings || 1} • Overs {sb?.overs || '0.0'} • Seq #{match?.lastSeq || 0}
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+            Inn {sb?.innings || 1} • {sb?.overs || '0.0'} Ov • #{match?.lastSeq || 0}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Simulator Status</span>
-            <Cpu className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <Cpu className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
           </div>
-          <p className="mt-2 text-2xl font-black">
+          <p className="mt-2 text-lg sm:text-2xl font-black leading-tight">
             <span
               className={
                 sim?.running
@@ -210,57 +210,110 @@ export function Admin() {
               {sim?.running ? 'RUNNING' : 'PAUSED'}
             </span>
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Interval: {sim?.intervalMs}ms • Session balls: {sim?.totalSimulatedBalls}
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+            {sim?.intervalMs}ms • Balls: {sim?.totalSimulatedBalls}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Registered Users</span>
-            <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <Users className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
           </div>
-          <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+          <p className="mt-2 text-lg sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums leading-tight">
             {userCounts.total}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
             {userCounts.fan} Fans • {userCounts.admin} Admin
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Live Users</span>
             </span>
-            <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           </div>
-          <p className="mt-2 text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <p className="mt-2 text-lg sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums leading-tight">
             {ws?.total ?? 0}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Online now • Demo room: {ws?.byMatch?.demo ?? 0}
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+            Online • Demo room: {ws?.byMatch?.demo ?? 0}
           </p>
         </div>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#1f2c47] dark:bg-[#111a2e]">
-        <div className="border-b border-slate-200 bg-slate-50/80 px-5 py-3.5 dark:border-[#1f2c47] dark:bg-[#0e1629]">
+        <div className="border-b border-slate-200 bg-slate-50/80 px-4 sm:px-5 py-3.5 dark:border-[#1f2c47] dark:bg-[#0e1629]">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
             Recent Delivery History
           </h2>
         </div>
-        <div className="p-5 overflow-x-auto">
+
+        {/* Mobile Card View (Prevents squished table columns on small Android screens) */}
+        <div className="sm:hidden divide-y divide-slate-100 dark:divide-[#1a2540]">
+          {[...(match?.recentBalls || [])]
+            .reverse()
+            .slice(0, 15)
+            .map((b) => (
+              <div key={b.seq} className="px-4 py-3 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="font-bold text-slate-700 dark:text-slate-200">#{b.seq}</span>
+                    <span>•</span>
+                    <span>
+                      Inn {b.innings} ({b.over - 1}.{b.ball})
+                    </span>
+                  </div>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      b.commentaryStatus === 'completed'
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                        : b.commentaryStatus === 'failed'
+                          ? 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300'
+                          : 'bg-slate-100 text-slate-600 dark:bg-[#192540] dark:text-slate-300'
+                    }`}
+                  >
+                    {b.commentaryStatus}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-900 dark:text-white truncate">
+                      {b.batter}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      Bowler: {b.bowler}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold ${
+                      b.wicket
+                        ? 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300'
+                        : 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
+                    }`}
+                  >
+                    {b.wicket ? 'WICKET' : `${b.runs} (${b.extraType})`}
+                  </span>
+                </div>
+              </div>
+            ))}
+        </div>
+
+        {/* Tablet & Desktop Table View */}
+        <div className="hidden sm:block p-5 overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead className="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1f2c47]">
               <tr>
-                <th className="py-2">Seq</th>
-                <th className="py-2">Over.Ball</th>
-                <th className="py-2">Batter</th>
-                <th className="py-2">Bowler</th>
-                <th className="py-2">Runs</th>
-                <th className="py-2">AI Status</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Seq</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Over.Ball</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Batter</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Bowler</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Runs</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">AI Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-[#1a2540]">
@@ -268,17 +321,23 @@ export function Admin() {
                 .reverse()
                 .slice(0, 15)
                 .map((b) => (
-                  <tr key={b.seq}>
-                    <td className="py-2 font-mono text-slate-500 dark:text-slate-400">#{b.seq}</td>
-                    <td className="py-2 font-mono text-slate-800 dark:text-slate-200">
+                  <tr key={b.seq} className="hover:bg-slate-50/70 dark:hover:bg-[#141f36]">
+                    <td className="px-3 py-2.5 font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      #{b.seq}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-slate-800 dark:text-slate-200 whitespace-nowrap">
                       Inn {b.innings} • {b.over - 1}.{b.ball}
                     </td>
-                    <td className="py-2 font-medium text-slate-900 dark:text-white">{b.batter}</td>
-                    <td className="py-2 text-slate-600 dark:text-slate-300">{b.bowler}</td>
-                    <td className="py-2 font-bold text-blue-600 dark:text-blue-400">
+                    <td className="px-3 py-2.5 font-medium text-slate-900 dark:text-white whitespace-nowrap">
+                      {b.batter}
+                    </td>
+                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                      {b.bowler}
+                    </td>
+                    <td className="px-3 py-2.5 font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">
                       {b.wicket ? 'WICKET' : `${b.runs} (${b.extraType})`}
                     </td>
-                    <td className="py-2">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                           b.commentaryStatus === 'completed'
