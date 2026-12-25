@@ -96,7 +96,7 @@ export function FanChatPanel({ matchId, messages, onMessagePosted, onlineCount =
               maxLength={500}
               placeholder="Type a message..."
               aria-label="Chat message"
-              className="flex-1 rounded-full border border-[#dbe5f4] bg-[#f4f8fe] px-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-[#243252] dark:bg-[#0d1527] dark:text-white dark:placeholder-slate-500 dark:focus:border-blue-400"
+              className="flex-1 min-w-0 rounded-full border border-[#dbe5f4] bg-[#f4f8fe] px-4 py-2 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-[#243252] dark:bg-[#0d1527] dark:text-white dark:placeholder-slate-500 dark:focus:border-blue-400 dark:focus:bg-[#131d35]"
             />
             <button
               type="submit"
