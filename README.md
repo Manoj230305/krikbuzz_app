@@ -14,7 +14,7 @@ Fans can watch live ball-by-ball updates, predict runs for upcoming overs, compe
   - **The match stays paused by default (`SIMULATOR_AUTO_START=false`) when the backend starts** and will not generate balls automatically until an admin clicks **Start**.
   - **Only an Admin can Start, Stop, or Restart** the live `demo` match (protected server-side by JWT + `admin` role middleware).
   - Once Innings 2 finishes, the match marks itself **`completed`** and displays the final match result instead of restarting endlessly, until an admin clicks **New Match / Start** (or **Restart**).
-  - Controls are available directly in the top navigation bar (**Demo Start / Stop**) and in the **Admin Console** (`/admin`).
+  - Controls are visible and accessible **only inside the Admin Console** (`/admin`), never to regular fans.
 
 ---
 
@@ -105,7 +105,7 @@ npm run dev
 ```
 
 Open **`http://localhost:5173`** in your browser.
-To start/stop the live demo match, open **`http://localhost:5173/admin/login`**, click **Login as Admin**, and use the **Demo Start / Stop** button in the top navigation bar or the **Admin Console** (`/admin`).
+To start, stop, or restart the live demo match, open **`http://localhost:5173/admin/login`**, click **Login as Admin**, and use the simulator controls inside the **Admin Console** (`/admin`).
 
 ---
 

@@ -15,10 +15,12 @@ import {
 import { api, extractErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useDemo } from '../context/DemoContext';
 
 export function Admin() {
   const { isAdmin, isAuthenticated } = useAuth();
   const { addToast } = useToast();
+  const { syncFromMatch } = useDemo();
 
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -30,12 +32,15 @@ export function Admin() {
       setError('');
       const { data } = await api.get('/admin/status');
       setOverview(data);
+      if (data?.match) {
+        syncFromMatch({ ...data.match, simulator: data.simulator });
+      }
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to fetch admin status'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [syncFromMatch]);
 
   useEffect(() => {
     if (!isAuthenticated || !isAdmin) {
@@ -130,9 +135,9 @@ export function Admin() {
             type="button"
             disabled={actionBusy || sim?.running}
             onClick={() => sendSimCommand('start')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
           >
-            <Play className="h-3.5 w-3.5" /> Start
+            <Play className="h-3.5 w-3.5" /> {match?.status === 'completed' ? 'Start New Match' : 'Start'}
           </button>
           <button
             type="button"

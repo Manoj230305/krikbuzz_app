@@ -8,12 +8,9 @@ import {
   Menu,
   MessageSquare,
   Moon,
-  Play,
   Radio,
-  RotateCcw,
   Shield,
   Sparkles,
-  Square,
   Sun,
   Target,
   Trophy,
@@ -95,7 +92,7 @@ function ThemeSwitch({ isDark, onToggle }) {
 export function SidebarLayout({ children }) {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const { demoRunning, demoCompleted, simBusy, triggerSimulatorAction } = useDemo();
+  const { demoRunning, demoCompleted } = useDemo();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -251,91 +248,43 @@ export function SidebarLayout({ children }) {
               <Menu className="h-5 w-5" />
             </button>
 
-            <div className="flex items-center gap-2.5">
+            <Link
+              to="/match/demo"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-slate-50/80 pl-1.5 pr-3 py-1 hover:border-blue-300 hover:bg-white dark:border-[#1f2c47] dark:bg-[#111a2e]/80 dark:hover:border-blue-500/40 dark:hover:bg-[#142038] transition-all min-w-0"
+            >
               {demoCompleted ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                  COMPLETED
+                  Completed
                 </span>
               ) : demoRunning ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  LIVE
+                  Live
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-500/10 border border-slate-400/30 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-200/70 border border-slate-300/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:bg-slate-700/40 dark:border-slate-600/50 dark:text-slate-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
-                  PAUSED
+                  Paused
                 </span>
               )}
-              <span className="hidden sm:inline text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
-                T20 <span className="mx-1 text-slate-300 dark:text-slate-600">|</span> Demo Match
+              <span className="hidden sm:inline-flex items-center gap-1.5 truncate text-xs font-bold text-slate-800 group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-sky-300 transition-colors">
+                <span>India vs Australia</span>
+                <span className="rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-[#1a2642] dark:text-slate-400">
+                  T20I
+                </span>
               </span>
-            </div>
+            </Link>
           </div>
 
-          {/* Top-Right: Neat Demo Control Capsule + Sliding Theme Switch + User Profile + Auth */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Demo Start / Stop Pill near Light/Dark Toggle */}
-            <div className="inline-flex h-8 items-center gap-1 rounded-full border border-[#d6e0f0] bg-[#eef3fb] p-0.5 shadow-2xs dark:border-[#253456] dark:bg-[#131d35]">
-              <span className="hidden sm:inline-flex items-center gap-1.5 pl-2.5 pr-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 select-none">
-                <span
-                  className={`h-2 w-2 rounded-full ${demoRunning
-                    ? 'bg-emerald-500 animate-pulse'
-                    : demoCompleted
-                      ? 'bg-amber-500'
-                      : 'bg-slate-400'
-                    }`}
-                />
-                <span>Demo</span>
-              </span>
-
-              <button
-                type="button"
-                disabled={simBusy}
-                onClick={() => triggerSimulatorAction(demoRunning ? 'stop' : 'start')}
-                title={
-                  isAdmin
-                    ? demoRunning
-                      ? 'Stop live demo simulation'
-                      : demoCompleted
-                        ? 'Start a fresh demo match cycle'
-                        : 'Start live demo simulation'
-                    : 'Sign in as admin to start or stop demo'
-                }
-                className={`inline-flex h-[26px] items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50 ${demoRunning
-                  ? 'bg-rose-500/15 text-rose-600 hover:bg-rose-600 hover:text-white dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500 dark:hover:text-white'
-                  : 'bg-blue-600 text-white hover:bg-blue-700 shadow-2xs dark:bg-blue-500 dark:text-white dark:hover:bg-blue-400'
-                  }`}
-              >
-                {demoRunning ? (
-                  <>
-                    <Square className="h-2.5 w-2.5 fill-current" />
-                    <span>Stop</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-2.5 w-2.5 fill-current" />
-                    <span>{demoCompleted ? 'New Match' : 'Start'}</span>
-                  </>
-                )}
-              </button>
-
-              {isAdmin && (
-                <button
-                  type="button"
-                  disabled={simBusy}
-                  onClick={() => triggerSimulatorAction('restart')}
-                  title="Restart demo match cycle"
-                  aria-label="Restart demo match"
-                  className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-full text-slate-500 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                </button>
-              )}
-            </div>
-
+          {/* Top-Right: Theme Switch | User Profile + Auth */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <ThemeSwitch isDark={isDark} onToggle={toggleTheme} />
+
+            <div
+              className="hidden sm:block h-5 w-px bg-slate-200 dark:bg-[#1f2c47]"
+              aria-hidden="true"
+            />
 
             {isAuthenticated ? (
               <div className="flex items-center gap-2">

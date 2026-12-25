@@ -224,8 +224,8 @@ export function useMatchState(matchId = 'demo') {
           type: 'info',
           title: 'Match Reset to 0/0',
           message: evt.transition.tossSummary
-            ? `${evt.transition.tossSummary}. Click Start to begin.`
-            : 'New cycle ready. Click Start to begin the match.',
+            ? `${evt.transition.tossSummary}. Waiting for match to begin.`
+            : 'New cycle ready. Waiting for match to begin.',
           duration: 5000,
         });
       } else if (evt?.transition?.type === 'match_restarted') {

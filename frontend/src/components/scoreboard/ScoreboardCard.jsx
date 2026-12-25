@@ -219,7 +219,7 @@ export function ScoreboardCard({
                     </div>
                   )}
                   <span className="text-[11px] font-medium text-slate-300 px-3">
-                    Waiting at 0/0 — Click Start to begin the match
+                    Match at 0/0 — Waiting for match to begin
                   </span>
                 </div>
               ) : (
